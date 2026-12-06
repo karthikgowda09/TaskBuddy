@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fc" />
+    <title>TaskBuddy — Make Today's Count</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      :root {
+        font-family: "DM Sans", sans-serif;
+        color: #24263b;
+        background: #f7f8fc;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --accent: #2563eb;
+        --accent-dark: #1d4ed8;
+        --muted: #898ba0;
+        --line: #ececf3;
+        --surface: #fff;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; background: #f7f8fc; }
+      button, input, textarea, select { font: inherit; }
+      button { cursor: pointer; }
+      .app { min-height: 100vh; }
+      .topbar { height: 74px; border-bottom: 1px solid #eeeff5; background: rgba(255,255,255,.82); display: flex; align-items: center; }
+      .topbar-inner { width: min(1120px, calc(100% - 48px)); margin: auto; display: flex; justify-content: space-between; align-items: center; }
+      .brand { display: flex; align-items: center; gap: 10px; font: 800 20px Manrope, sans-serif; letter-spacing: -.7px; color: #292a40; }
+      .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; color: white; border-radius: 11px; background: var(--accent); box-shadow: 0 5px 12px #2563eb42; font-size: 19px; }
+      .top-note { color: #8d8ea2; font-size: 13px; }
+      main { width: min(960px, calc(100% - 48px)); margin: 49px auto 70px; }
+      .welcome { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 28px; }
+      .eyebrow { color: var(--accent); font-weight: 700; font-size: 12px; letter-spacing: 1.35px; text-transform: uppercase; margin: 0 0 9px; }
+      h1 { font: 800 clamp(28px, 4vw, 36px)/1.2 Manrope, sans-serif; letter-spacing: -1.5px; margin: 0; color: #25263b; }
+      .subheading { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+      .primary { border: 0; background: var(--accent); color: white; border-radius: 10px; font-weight: 700; padding: 12px 17px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 5px 12px #2563eb2b; transition: background .18s, transform .18s; }
+      .primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+      .plus { font-size: 20px; line-height: 14px; font-weight: 400; }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+      .stat { border: 1px solid var(--line); background: white; border-radius: 14px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 3px 12px #25263b04; }
+      .stat-label { color: var(--muted); font-size: 13px; font-weight: 500; }
+      .stat-number { font: 800 26px Manrope, sans-serif; margin-top: 5px; letter-spacing: -.7px; }
+      .stat-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; font-size: 18px; }
+      .stat-icon.violet { color: #2563eb; background: #eff6ff; }
+      .stat-icon.amber { color: #db9840; background: #fff5e7; }
+      .stat-icon.green { color: #39a47a; background: #e8f8f1; }
+      .panel { border: 1px solid var(--line); border-radius: 16px; background: white; overflow: hidden; box-shadow: 0 5px 20px #25263b06; }
+      .toolbar { min-height: 76px; padding: 16px 21px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+      .filters { display: flex; align-items: center; gap: 5px; }
+      .filter { border: 0; background: transparent; padding: 9px 13px; color: #85869a; border-radius: 8px; font-size: 13px; font-weight: 600; }
+      .filter:hover { background: #eff6ff; color: var(--accent); }
+      .filter.active { color: var(--accent); background: #eff6ff; }
+      .search { width: 220px; position: relative; }
+      .toolbar-tools { display: flex; align-items: center; gap: 12px; }
+      .clear-all { border: 1px solid #5b3438; border-radius: 8px; padding: 9px 12px; color: #f0a2a5; background: #281c20; font-size: 12px; font-weight: 700; white-space: nowrap; }
+      .clear-all:hover { border-color: #9c4a50; color: #ffd1d2; background: #382125; }
+      .search span { position: absolute; left: 12px; top: 9px; color: #a4a5b5; font-size: 15px; }
+      .search input { width: 100%; padding: 10px 12px 10px 35px; border: 1px solid #ededf3; outline: none; border-radius: 9px; color: #34354a; background: #fff; font-size: 13px; }
+      .search input:focus, .field input:focus, .field textarea:focus, .field select:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px #2563eb18; }
+      .task-list { padding: 4px 21px; }
+      .task { display: flex; align-items: flex-start; gap: 14px; padding: 19px 2px; border-bottom: 1px solid #f0f0f5; }
+      .task:last-child { border-bottom: 0; }
+      .check { flex: 0 0 21px; width: 21px; height: 21px; border: 1.7px solid #d5d5e0; border-radius: 7px; margin-top: 2px; padding: 0; background: white; color: white; display: grid; place-items: center; }
+      .check:hover { border-color: var(--accent); }
+      .check.checked { border-color: #57b892; background: #57b892; }
+      .check.checked:after { content: "✓"; font-size: 13px; font-weight: 700; }
+      .task-main { flex: 1; min-width: 0; }
+      .task-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; color: #34354a; overflow-wrap: anywhere; }
+      .task.done .task-title { color: #9a9bab; text-decoration: line-through; }
+      .task-description { margin: 5px 0 0; color: #88899c; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+      .task-meta { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; }
+      .due { color: #85869a; font-size: 11px; }
+      .due.overdue { color: #d96565; }
+      .badge { display: inline-flex; border-radius: 5px; padding: 4px 8px; font-size: 10px; font-weight: 700; letter-spacing: .15px; }
+      .badge.high { color: #ce6666; background: #fff0ef; }
+      .badge.medium { color: #c18a35; background: #fff6e8; }
+      .badge.low { color: #5e9f82; background: #eaf7f0; }
+      .task-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .16s; }
+      .task:hover .task-actions, .task:focus-within .task-actions { opacity: 1; }
+      .icon-button { border: 0; background: transparent; color: #9a9bac; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; font-size: 15px; }
+      .icon-button:hover { background: #eff6ff; color: var(--accent); }
+      .icon-button.delete:hover { color: #d45d5d; background: #fff0ef; }
+      .empty { text-align: center; padding: 57px 20px 62px; }
+      .empty-icon { margin: 0 auto 15px; width: 57px; height: 57px; border-radius: 18px; display: grid; place-items: center; background: #eff6ff; font-size: 25px; }
+      .empty h2 { font: 700 16px Manrope, sans-serif; margin: 0; }
+      .empty p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+      .list-footer { padding: 14px 22px; background: #fcfcfe; border-top: 1px solid var(--line); color: #9697a8; font-size: 11px; }
+      .modal-backdrop { position: fixed; inset: 0; z-index: 3; background: #20213773; display: grid; place-items: center; padding: 20px; }
+      .modal { width: min(460px, 100%); background: white; border-radius: 16px; padding: 25px; box-shadow: 0 20px 60px #17172a33; }
+      .modal-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+      .modal-heading h2 { font: 800 19px Manrope, sans-serif; letter-spacing: -.4px; margin: 0; }
+      .close { border: 0; background: transparent; color: #9293a5; font-size: 24px; padding: 0 3px; }
+      .field { margin-bottom: 15px; }
+      .field label { display: block; font-size: 12px; font-weight: 700; color: #55566a; margin-bottom: 7px; }
+      .field input, .field textarea, .field select { width: 100%; outline: none; border: 1px solid #e8e8f0; border-radius: 8px; padding: 10px 11px; color: #34354a; font-size: 13px; }
+      .field textarea { min-height: 75px; resize: vertical; }
+      .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 21px; }
+      .secondary { border: 1px solid #e7e7ef; color: #66677b; background: white; border-radius: 9px; padding: 10px 15px; font-size: 13px; font-weight: 600; }
+      .secondary:hover { background: #f8f8fb; }
+      .modal .primary { padding: 10px 16px; font-size: 13px; }
+      @media (max-width: 620px) {
+        .topbar-inner, main { width: calc(100% - 32px); }
+        main { margin-top: 33px; }
+        .welcome { align-items: flex-start; flex-direction: column; }
+        .welcome .primary { width: 100%; }
+        .stats { gap: 9px; }
+        .stat { padding: 13px 12px; align-items: flex-start; flex-direction: column-reverse; gap: 8px; }
+        .stat-icon { width: 34px; height: 34px; font-size: 15px; border-radius: 10px; }
+        .stat-number { font-size: 22px; }
+        .stat-label { font-size: 11px; }
+        .toolbar { align-items: stretch; flex-direction: column-reverse; padding: 14px; gap: 10px; }
+        .search { width: 100%; }
+        .filters { justify-content: space-between; }
+        .filter { padding: 8px 11px; }
+        .task-list { padding: 3px 14px; }
+        .task { gap: 10px; }
+        .task-actions { opacity: 1; }
+        .top-note { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+      :root { color: #f3f4f6; background: #090a0d; --accent: #ffc43d; --accent-dark: #f0ad17; --muted: #a4a9b5; --line: #292b32; --surface: #0b0c10; }
+      body { background: #090a0d; color: #f3f4f6; }
+      .app { min-height: 100vh; padding: 68px 24px; }
+      main.shell { width: min(1154px, 100%); margin: 0 auto; overflow: hidden; border: 1px solid #252832; border-radius: 27px; background: #0b0c10; box-shadow: 0 24px 70px #0005; }
+      .hero { height: 236px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle at 8% 0%, transparent 0 90px, #ffffff08 91px, transparent 93px), radial-gradient(circle at 100% 100%, transparent 0 140px, #ffffff08 141px, transparent 143px), linear-gradient(120deg, #182131, #172131); }
+      .hero h1 { margin: 0; color: #f7f7fa; font: 800 clamp(42px, 6vw, 60px)/1.1 Manrope, sans-serif; letter-spacing: -2.7px; }
+      .hero h1 span { color: #ffc43d; }
+      .hero p { margin: 12px 0 0; color: #aeb4c1; font-size: 16px; }
+      .workspace { padding: 34px 40px 42px; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      .quick-add { display: grid; grid-template-columns: minmax(180px, 1fr) 148px minmax(300px, .92fr); align-items: end; gap: 14px; }
+      .quick-title { min-width: 0; height: 65px; padding: 0 23px; border: 1px solid #2a3447; border-radius: 15px 0 0 15px; outline: none; background: #1a2437; color: #f7f7fa; font-size: 16px; }
+      .quick-title::placeholder { color: #9da6b6; }
+      .quick-title:focus { border-color: #68748a; box-shadow: 0 0 0 3px #ffffff12; }
+      .primary.add-task { height: 65px; padding: 0 17px; border-radius: 0 15px 15px 0; background: #ffc43d; box-shadow: none; color: #17191e; font-weight: 800; white-space: nowrap; }
+      .primary.add-task:hover { background: #f0ad17; }
+      .primary.add-task .plus { font-weight: 800; }
+      .quick-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .quick-select span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+      .quick-select select { width: 100%; height: 65px; border: 0; border-radius: 15px; padding: 0 22px; background: #f5f5f7; color: #292a31; font-size: 14px; font-weight: 700; outline: none; }
+      .quick-select select:focus { box-shadow: 0 0 0 3px #ffc43d55; }
+      .completion { padding: 25px 3px 0; }
+      .completion-label { margin-bottom: 14px; text-align: center; color: #b6bac4; font-size: 14px; }
+      .progress-track { height: 8px; width: 100%; overflow: hidden; border-radius: 20px; background: #373941; }
+      .progress-fill { height: 100%; border-radius: inherit; background: #ffc43d; transition: width .2s ease; }
+      .panel { margin-top: 28px; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+      .toolbar { min-height: 60px; padding: 12px 0; border-bottom-color: #272931; }
+      .filter { color: #afb2bc; }
+      .filter:hover, .filter.active { background: #28251c; color: #ffc43d; }
+      .search input { border-color: #30323b; background: #17191f; color: #f3f4f6; }
+      .search input::placeholder { color: #969aa5; }
+      .search input:focus, .field input:focus, .field textarea:focus, .field select:focus { border-color: #ffc43d; box-shadow: 0 0 0 3px #ffc43d20; }
+      .task-list { padding: 0; }
+      .task { border-bottom-color: #272931; }
+      .check { border-color: #555966; background: #14161b; }
+      .check:hover { border-color: #ffc43d; }
+      .task-title { color: #f0f1f4; }
+      .task-description, .due { color: #a4a9b5; }
+      .category { color: #c0c5d0; font-size: 11px; }
+      .task.done .task-title { color: #888d98; }
+      .icon-button { color: #a4a9b5; }
+      .icon-button:hover { background: #28251c; color: #ffc43d; }
+      .empty { padding: 45px 20px 50px; }
+      .empty-icon { background: #24211a; }
+      .empty h2 { color: #f0f1f4; }
+      .empty p, .list-footer { color: #a4a9b5; }
+      .list-footer { padding: 14px 0 0; border-top-color: #272931; background: transparent; }
+      .modal-backdrop { background: #000a; }
+      .modal { border: 1px solid #333641; background: #17191f; color: #f3f4f6; }
+      .modal-heading h2 { color: #f3f4f6; }
+      .field label { color: #d3d5dc; }
+      .field input, .field textarea, .field select { border-color: #393c46; background: #101216; color: #f3f4f6; }
+      .secondary { border-color: #454852; background: #202229; color: #e2e4e9; }
+      .secondary:hover { background: #2a2c34; }
+      .field-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      @media (max-width: 900px) {
+        .app { padding: 36px 20px; }
+        .workspace { padding: 28px 25px 34px; }
+        .quick-add { grid-template-columns: minmax(150px, 1fr) 140px; }
+        .quick-selects { grid-column: 1 / -1; }
+      }
+      @media (max-width: 620px) {
+        .app { padding: 20px 12px; }
+        main.shell { border-radius: 20px; }
+        .hero { height: 190px; }
+        .hero p { font-size: 14px; }
+        .workspace { padding: 22px 16px 27px; }
+        .quick-add { grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; }
+        .quick-title { height: 56px; padding: 0 14px; font-size: 14px; border-radius: 11px 0 0 11px; }
+        .primary.add-task { height: 56px; padding: 0 9px; font-size: 13px; border-radius: 0 11px 11px 0; }
+        .quick-selects { gap: 9px; }
+        .quick-select select { height: 54px; padding: 0 12px; border-radius: 11px; }
+        .completion { padding-top: 22px; }
+        .toolbar { align-items: stretch; flex-direction: column-reverse; padding: 12px 0; }
+        .toolbar-tools { width: 100%; }
+        .search { width: auto; flex: 1; }
+        .filters { justify-content: space-between; }
+        .filter { padding: 8px 9px; font-size: 12px; }
+        .task-list { padding: 0; }
+        .task { gap: 10px; padding: 16px 0; }
+        .task-actions { opacity: 1; }
+        .field-row { grid-template-columns: 1fr 1fr; gap: 0 12px; }
+        .field-row .field:last-child { grid-column: 1 / -1; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useMemo, useState } = React;
+      const STORAGE_KEY = "taskbuddy.tasks.v1";
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.error("Could not clear tasks saved from previous visits.", error);
+      }
+
+      function App() {
+        const [tasks, setTasks] = useState([]);
+        const [filter, setFilter] = useState("All tasks");
+        const [search, setSearch] = useState("");
+        const [editing, setEditing] = useState(null);
+        const [form, setForm] = useState({ title: "", description: "", priority: "Medium", category: "General", dueDate: "" });
+
+        const completedCount = tasks.filter(task => task.completed).length;
+        const pendingCount = tasks.length - completedCount;
+        const visibleTasks = useMemo(() => tasks.filter(task => {
+          const matchesFilter = filter === "All tasks" || (filter === "In progress" && !task.completed) || (filter === "Completed" && task.completed);
+          const query = search.trim().toLowerCase();
+          const matchesSearch = !query || (task.title + " " + task.description).toLowerCase().includes(query);
+          return matchesFilter && matchesSearch;
+        }), [tasks, filter, search]);
+
+        function openNewTask() {
+          setForm({ title: "", description: "", priority: "Medium", category: "General", dueDate: "" });
+          setEditing({ id: null });
+        }
+
+        function openEditTask(task) {
+          setForm({ title: task.title, description: task.description || "", priority: task.priority || "Medium", category: task.category || "General", dueDate: task.dueDate || "" });
+          setEditing({ id: task.id });
+        }
+
+        function quickAddTask(event) {
+          event.preventDefault();
+          const title = form.title.trim();
+          if (!title) return;
+          const task = {
+            id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+            title,
+            description: "",
+            priority: form.priority,
+            category: form.category,
+            dueDate: "",
+            completed: false
+          };
+          setTasks(current => [task, ...current]);
+          setForm(current => ({ ...current, title: "" }));
+        }
+
+        function saveTask(event) {
+          event.preventDefault();
+          const title = form.title.trim();
+          if (!title) return;
+          if (editing.id) {
+            setTasks(current => current.map(task => task.id === editing.id ? { ...task, ...form, title } : task));
+          } else {
+            setTasks(current => [{ ...form, title, id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()), completed: false }, ...current]);
+          }
+          setEditing(null);
+        }
+
+        function toggleTask(id) {
+          setTasks(current => current.map(task => task.id === id ? { ...task, completed: !task.completed } : task));
+        }
+
+        function deleteTask(id) {
+          setTasks(current => current.filter(task => task.id !== id));
+        }
+
+        function clearAllTasks() {
+          if (tasks.length === 0) return;
+          if (window.confirm("Clear all tasks? This cannot be undone.")) {
+            setTasks([]);
+          }
+        }
+
+        function formatDate(dateString) {
+          if (!dateString) return "";
+          const date = new Date(dateString + "T00:00:00");
+          return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        }
+
+        function isOverdue(task) {
+          if (!task.dueDate || task.completed) return false;
+          const due = new Date(task.dueDate + "T23:59:59");
+          return due < new Date();
+        }
+
+        return (
+          <div className="app">
+            <main className="shell">
+              <header className="hero">
+                <h1>Task<span>Buddy</span></h1>
+                <p>Get things done, Stress-free</p>
+              </header>
+              <section className="workspace" aria-label="Task manager">
+                <form className="quick-add" onSubmit={quickAddTask}>
+                  <label className="visually-hidden" htmlFor="quick-task-title">Enter your task Buddy!</label>
+                  <input id="quick-task-title" className="quick-title" required maxLength="120" placeholder="Enter your task Buddy" value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} />
+                  <button className="primary add-task" type="submit"><span className="plus">+</span> Add Task</button>
+                  <div className="quick-selects">
+                    <label className="quick-select"><span>Priority</span>
+                      <select value={form.priority} onChange={event => setForm({ ...form, priority: event.target.value })}>
+                        <option>Low</option><option>Medium</option><option>High</option>
+                      </select>
+                    </label>
+                    <label className="quick-select"><span>Category</span>
+                      <select value={form.category} onChange={event => setForm({ ...form, category: event.target.value })}>
+                        <option>General</option><option>Work</option><option>Personal</option>
+                      </select>
+                    </label>
+                  </div>
+                </form>
+
+                <div className="completion">
+                  <div className="completion-label">{completedCount} of {tasks.length} tasks completed</div>
+                  <div className="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuenow={tasks.length ? Math.round(completedCount / tasks.length * 100) : 0} aria-valuemin="0" aria-valuemax="100">
+                    <div className="progress-fill" style={{ width: tasks.length ? (completedCount / tasks.length * 100) + "%" : "0%" }} />
+                  </div>
+                </div>
+
+                <section className="panel" aria-label="Your tasks">
+                <div className="toolbar">
+                  <div className="filters" role="tablist" aria-label="Filter tasks">
+                    {["All tasks", "In progress", "Completed"].map(option =>
+                      <button key={option} role="tab" aria-selected={filter === option} className={"filter" + (filter === option ? " active" : "")} onClick={() => setFilter(option)}>{option}</button>
+                    )}
+                  </div>
+                  <div className="toolbar-tools">
+                    <label className="search"><span>⌕</span><input aria-label="Search tasks" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search tasks..." /></label>
+                    {tasks.length > 0 && <button className="clear-all" type="button" onClick={clearAllTasks}>Clear all</button>}
+                  </div>
+                </div>
+                {visibleTasks.length > 0 ? (
+                  <div className="task-list">
+                    {visibleTasks.map(task => (
+                      <article className={"task" + (task.completed ? " done" : "")} key={task.id}>
+                        <button className={"check" + (task.completed ? " checked" : "")} aria-label={task.completed ? "Mark as in progress" : "Mark as completed"} onClick={() => toggleTask(task.id)} />
+                        <div className="task-main">
+                          <h2 className="task-title">{task.title}</h2>
+                          {task.description && <p className="task-description">{task.description}</p>}
+                          <div className="task-meta">
+                            {task.priority && <span className={"badge " + task.priority.toLowerCase()}>{task.priority} priority</span>}
+                            {task.category && <span className="category">{task.category}</span>}
+                            {task.dueDate && <span className={"due" + (isOverdue(task) ? " overdue" : "")}>{isOverdue(task) ? "Overdue · " : "Due "}{formatDate(task.dueDate)}</span>}
+                          </div>
+                        </div>
+                        <div className="task-actions">
+                          <button className="icon-button" aria-label={"Edit " + task.title} title="Edit task" onClick={() => openEditTask(task)}>✎</button>
+                          <button className="icon-button delete" aria-label={"Delete " + task.title} title="Delete task" onClick={() => deleteTask(task.id)}>×</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : tasks.length > 0 ? (
+                  <div className="empty">
+                    <div className="empty-icon">⌕</div>
+                    <h2>No tasks found Yarr!!</h2>
+                    <p>Try another filter or search term.</p>
+                  </div>
+                ) : null}
+                {tasks.length > 0 && <div className="list-footer">Showing {visibleTasks.length} of {tasks.length} {tasks.length === 1 ? "task" : "tasks"} · {pendingCount} remaining</div>}
+                </section>
+              </section>
+            </main>
+
+            {editing && (
+              <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setEditing(null); }}>
+                <form className="modal" onSubmit={saveTask}>
+                  <div className="modal-heading">
+                    <h2>{editing.id ? "Edit task" : "Add a task"}</h2>
+                    <button className="close" type="button" aria-label="Close dialog" onClick={() => setEditing(null)}>×</button>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="task-title">Task name</label>
+                    <input id="task-title" autoFocus required maxLength="120" placeholder="What needs to get done?" value={form.title} onChange={event => setForm({ ...form, title: event.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="task-description">Description <span style={{fontWeight: 400, color: "#999"}}>(optional)</span></label>
+                    <textarea id="task-description" maxLength="300" placeholder="Add a few details..." value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} />
+                  </div>
+                  <div className="field-row">
+                    <div className="field">
+                      <label htmlFor="task-priority">Priority</label>
+                      <select id="task-priority" value={form.priority} onChange={event => setForm({ ...form, priority: event.target.value })}>
+                        <option>Low</option><option>Medium</option><option>High</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="edit-task-category">Category</label>
+                      <select id="edit-task-category" value={form.category} onChange={event => setForm({ ...form, category: event.target.value })}>
+                        <option>General</option><option>Work</option><option>Personal</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="task-date">Due date</label>
+                      <input id="task-date" type="date" value={form.dueDate} onChange={event => setForm({ ...form, dueDate: event.target.value })} />
+                    </div>
+                  </div>
+                  <div className="modal-actions">
+                    <button className="secondary" type="button" onClick={() => setEditing(null)}>Cancel</button>
+                    <button className="primary" type="submit">{editing.id ? "Save changes" : "Create task"}</button>
+                  </div>
+                </form>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
